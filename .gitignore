@@ -1,12 +1,20 @@
-Desktop.ini    
-.DS_Store 
-!.bridge/
-.bridge/*
-!.bridge/compiler/
-!.bridge/extensions
-builds
-/weather-helper/node_modules/
+Desktop.ini
+.DS_Store
+
+# bridge. local state and generated packs
+!/.bridge/
+/.bridge/*
+!/.bridge/compiler/
+!/.bridge/extensions
+/builds/
+
+# Local dependencies and settings
+node_modules/
+.env
+.env.*
+!.env.example
 /weather-helper/location.json
-/weather-service/node_modules/
+
+# Browser verification artifacts
 /output/playwright/
 /.playwright-cli/

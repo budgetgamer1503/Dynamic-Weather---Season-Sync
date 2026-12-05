@@ -33,7 +33,6 @@ const files = new Map([
   ["/app.js", ["app.js", "text/javascript; charset=utf-8"]],
   ["/assets/overworld.webp", ["assets/overworld.webp", "image/webp"]],
   ["/assets/favicon.png", ["assets/favicon.png", "image/png"]],
-  ["/downloads/Dynamic-Weather-Season-Sync.mcaddon", ["downloads/Dynamic-Weather-Season-Sync.mcaddon", "application/octet-stream"]],
 ]);
 
 class RequestError extends Error {

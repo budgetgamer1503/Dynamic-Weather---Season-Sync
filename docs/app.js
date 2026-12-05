@@ -190,3 +190,28 @@ if (!service) {
   searchButton.disabled = true;
   showMessage("The weather service is being configured.");
 }
+
+const { client, slot } = window.DWSS_AD ?? {};
+if (location.protocol === "https:" && /^ca-pub-\d{16}$/.test(client) && /^\d{1,20}$/.test(slot)) {
+  const area = document.querySelector("#site-ad");
+  const ad = area.querySelector("ins");
+  ad.dataset.adClient = client;
+  ad.dataset.adSlot = slot;
+  const narrow = window.matchMedia("(max-width: 354px)").matches;
+  ad.style.width = narrow ? "234px" : "320px";
+  ad.style.height = narrow ? "60px" : "50px";
+
+  const script = document.createElement("script");
+  script.async = true;
+  script.crossOrigin = "anonymous";
+  script.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + client;
+  script.addEventListener("load", () => {
+    area.hidden = false;
+    try {
+      (window.adsbygoogle ??= []).push({});
+    } catch {
+      area.hidden = true;
+    }
+  }, { once: true });
+  document.head.append(script);
+}
