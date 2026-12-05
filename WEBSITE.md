@@ -26,30 +26,39 @@ Deploy this repository to a Node.js host with HTTPS and WebSocket support. Run t
 | Health check | `/healthz` |
 | Runtime | Node.js 22 or later |
 | `PUBLIC_BASE_URL` | The service's HTTPS origin, for example `https://weather.example.com` |
-| `PAGES_ORIGIN` | `https://budgetgamer1503.github.io` for this repository's default Pages address |
+| `PAGES_ORIGIN` | `https://budgetgamer1503.github.io` |
 
 Use the origin of the public website for `PAGES_ORIGIN`. A project Pages URL can include a repository path in the browser, while its origin consists of the scheme and hostname. Use the custom domain's origin if the site uses one.
 
 The host can supply `PORT`. The service uses port 8788 by default. The same service instance keeps track of open connections, so deploy it as a single instance.
 
-## Publish the website on GitHub Pages
+## Publish at budgetgamer1503.github.io
 
-1. In `docs/config.js`, set `window.DWSS_SERVICE_URL` to your service's HTTPS origin.
-2. Run these commands from the repository folder to publish the site changes. The download buttons link to the add-on's BedrockBuddy page.
+1. Create an empty **public** repository named exactly `budgetgamer1503.github.io` under your GitHub account. GitHub Pages uses this name for your account's root website. [New repository](https://github.com/new) · [GitHub Pages quickstart](https://docs.github.com/en/pages/quickstart)
+2. If your weather service is already hosted, put its HTTPS origin in `window.DWSS_SERVICE_URL` in [docs/config.js](docs/config.js). You can publish the site first and enter the service address when it is ready.
+3. From the current Season Sync repository folder, commit the publishing docs and push `main` to the root-site repository.
 
    ```powershell
-   git add -A -- .gitignore docs WEBSITE.md weather-service/server.mjs
-   git commit -m "Update Season Sync website download and ads"
+   git add -A -- README.md WEBSITE.md docs
+   git commit -m "Document Season Sync publishing and connect AdSense"
    git push origin main
+   git remote add pages-root https://github.com/budgetgamer1503/budgetgamer1503.github.io.git
+   git push pages-root main
    ```
 
-3. In **Settings → Pages**, choose **Deploy from a branch**, select **main** and **/docs**, then save.
-4. Open the published page, generate a new command, and test it in Minecraft. The deployed command should begin with `/wsserver wss://` and the hostname of your service.
+4. Open **Settings → Pages** in the new repository. Select **Deploy from a branch → main → /docs** and save. Open the root site after the deployment succeeds. [Root website](https://budgetgamer1503.github.io/)
+5. Once the weather service is connected, generate a command on the published site and test it in Minecraft for Windows. The command should begin with `/wsserver wss://` followed by your service's hostname.
 
-GitHub Pages serves the website. The Node.js host holds the encrypted connections to Minecraft and refreshes the weather every five minutes. The public HTTPS connection should be tested in Minecraft for Windows before sharing the URL with players.
+After the first setup, publish each new commit to the root site with `git push pages-root main`.
 
-## Enable the small advertisement
+## Connect Google AdSense
 
-Add your published site in AdSense and create one manually placed Display ad. Copy its `data-ad-client` and `data-ad-slot` values into `window.DWSS_AD.client` and `window.DWSS_AD.slot` in `docs/config.js`. Keep **Auto ads** off for this site to use the single banner under the city picker. The banner is hidden until both values are set and the page is served over HTTPS. [AdSense code setup](https://support.google.com/adsense/answer/9274019?hl=en)
+1. Sign in to AdSense and go to **Sites → New site**. Enter `budgetgamer1503.github.io`. Start this step after the root page is public. [AdSense site setup](https://support.google.com/adsense/answer/12169212?hl=en)
+2. Choose **AdSense code snippet** in the ownership check. The snippet for your publisher account is already in the `<head>` of [docs/index.html](docs/index.html). If AdSense gives you an `ads.txt` entry, save the exact line as `docs/ads.txt`. Publishing `/docs` makes it accessible at `https://budgetgamer1503.github.io/ads.txt`. [AdSense ads.txt guide](https://support.google.com/adsense/answer/7532444?hl=en)
+3. Publish the snippet to `pages-root`. Once Pages deploys it, return to AdSense to verify the site and request review.
+4. Once the site is approved, open **Ads → By ad unit → Display ads** and create one ad unit. Copy its `data-ad-slot` value into `window.DWSS_AD.slot` in [docs/config.js](docs/config.js). The publisher ID is already set.
+5. Keep **Auto ads** off and push again to `pages-root`. The site has one small banner beneath the city picker. It loads on HTTPS when both IDs are present. [AdSense code setup](https://support.google.com/adsense/answer/9274019?hl=en)
 
-Use the site address AdSense approves for your account. If it requests `ads.txt`, publish the file at the root of the approved hostname. A GitHub Pages project site can use the root of the user site or a custom domain. [AdSense ads.txt guide](https://support.google.com/adsense/answer/7532444?hl=en)
+Set up your privacy disclosures and the consent flow required for the regions where you serve ads. [Google's consent requirements](https://support.google.com/adsense/answer/13554116?hl=en)
+
+The current weather service calls Open-Meteo's free API, which is licensed for non-commercial use. Use a weather API plan with commercial rights before running live weather on an ad-supported site. Open-Meteo's commercial plan supplies a customer endpoint and a key for the server. [Open-Meteo pricing and licensing](https://open-meteo.com/en/pricing)
