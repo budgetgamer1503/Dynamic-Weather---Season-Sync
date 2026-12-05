@@ -1,0 +1,14 @@
+{
+  "name": "dwss-windows-weather-helper",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "os": ["win32"],
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "socket-be": "2.8.0",
+    "ws": "8.20.1"
+  }
+}

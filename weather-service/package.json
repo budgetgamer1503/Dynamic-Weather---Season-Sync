@@ -1,0 +1,16 @@
+{
+  "name": "dwss-weather-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "socket-be": "2.8.0",
+    "ws": "8.20.1"
+  }
+}

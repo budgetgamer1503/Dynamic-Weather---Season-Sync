@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Dynamic Weather & Season Sync Resources",
+    "description": "Snowfall visuals for Dynamic Weather & Season Sync.",
+    "uuid": "09db4900-14ce-4c4b-8013-70ec6e04b2b5",
+    "version": [
+      2,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      90
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "49cf6b96-ae13-4fe7-b117-ef99a954fb9a",
+      "version": [
+        2,
+        0,
+        0
+      ]
+    }
+  ]
+}

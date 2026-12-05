@@ -1,0 +1,55 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Dynamic Weather & Season Sync",
+    "description": "§bHost seasons, mountain snowfall and live weather for Minecraft for Windows.",
+    "uuid": "a1f4c9e2-7b83-4d6a-9c11-2f5e8a0d3b47",
+    "version": [
+      2,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      90
+    ]
+  },
+  "modules": [
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "c7d2b8a5-1e94-4f0c-8a63-9d47e1b62f30",
+      "version": [
+        2,
+        0,
+        0
+      ],
+      "entry": "scripts/main.js"
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.7.0"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.0.0"
+    },
+    {
+      "uuid": "09db4900-14ce-4c4b-8013-70ec6e04b2b5",
+      "version": [
+        2,
+        0,
+        0
+      ]
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "BudgetGamer1503"
+    ],
+    "license": "All Rights Reserved"
+  }
+}

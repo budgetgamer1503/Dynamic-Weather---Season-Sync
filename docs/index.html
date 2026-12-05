@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Connect Dynamic Weather & Season Sync to your Minecraft for Windows world.">
+  <meta name="theme-color" content="#0b1423">
+  <title>Season Sync — Live weather for Minecraft</title>
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="./" class="wordmark" aria-label="Season Sync home">
+        <img src="assets/favicon.png" alt="" width="31" height="31">
+        <span>Season<span class="wordmark-accent">Sync</span></span>
+      </a>
+      <nav aria-label="Main">
+        <a href="#setup">Setup</a>
+        <a href="#faq">FAQ</a>
+        <a class="button button-outline header-download" href="downloads/Dynamic-Weather-Season-Sync.mcaddon" download>Download add-on <span aria-hidden="true">↓</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-landscape" aria-hidden="true"></div>
+      <div class="container hero-content">
+        <div class="platform"><span class="platform-dot" aria-hidden="true"></span>Minecraft for Windows</div>
+        <h1 id="hero-title">Real weather.<br><span>In your world.</span></h1>
+        <p class="hero-description">Bring your city's live weather and seasons into your Minecraft world.</p>
+
+        <div class="connect-card" id="connect">
+          <form id="city-form" role="search" aria-label="Find your weather location">
+            <label for="city">Choose your city</label>
+            <div class="search-row">
+              <input id="city" name="city" type="search" placeholder="e.g. London" required minlength="2" maxlength="80" autocomplete="off">
+              <button class="button button-primary" id="search-button" type="submit">Search</button>
+            </div>
+          </form>
+          <p id="form-message" class="form-message" role="status" hidden></p>
+          <ul id="city-results" class="city-results" aria-label="City results" hidden></ul>
+          <div id="pairing" class="pairing" hidden>
+            <div class="pairing-head">
+              <strong id="pairing-city"></strong>
+              <span class="status" id="pairing-status" role="status"><span class="status-dot"></span><span id="status-text">Waiting for Minecraft</span></span>
+            </div>
+            <p id="pairing-instructions">Run this command in your Minecraft world.</p>
+            <div class="command-row">
+              <code id="command" tabindex="0" aria-label="Minecraft connection command"></code>
+              <button type="button" class="button button-outline copy-button" id="copy">Copy</button>
+            </div>
+            <p id="pairing-detail" class="pairing-detail">Use the command within 10 minutes.</p>
+            <button class="text-button" type="button" id="renew" hidden>Get a new command</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="setup" class="container setup" aria-labelledby="setup-title">
+      <h2 id="setup-title">How to connect</h2>
+      <ol class="steps">
+        <li>
+          <span class="step-number" aria-hidden="true">1</span>
+          <h3>Install the add-on</h3>
+          <p>Import the download, then activate its behavior and resource packs in your local world.</p>
+          <a href="downloads/Dynamic-Weather-Season-Sync.mcaddon" download>Download v2.0.0 <span aria-hidden="true">↓</span></a>
+        </li>
+        <li>
+          <span class="step-number" aria-hidden="true">2</span>
+          <h3>Pick your city</h3>
+          <p>Search above and select your city. Copy the connection command the site generates.</p>
+          <a href="#connect">Find a location <span aria-hidden="true">↑</span></a>
+        </li>
+        <li>
+          <span class="step-number" aria-hidden="true">3</span>
+          <h3>Connect from Minecraft</h3>
+          <p>Enable WebSockets and keep encryption on. With cheats enabled in your world, paste the command into chat.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="faq" class="container faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <div class="questions">
+        <details>
+          <summary>Where is my world hosted?</summary>
+          <p>Your world stays on your own PC. The weather service sends updates through Minecraft's built-in WebSocket connection.</p>
+        </details>
+        <details>
+          <summary>Why does Minecraft require cheats?</summary>
+          <p>Minecraft requires its <strong>Activate Cheats</strong> setting to use <code>/wsserver</code>. Activating cheats disables achievements for that world.</p>
+        </details>
+        <details>
+          <summary>How do I change my city or reconnect?</summary>
+          <p>Run <code>/closewebsocket</code> to end the current connection. Pick a city again, then paste the new command into Minecraft. Generate a fresh command after reopening your world.</p>
+        </details>
+        <details>
+          <summary>How do I confirm the add-on loaded?</summary>
+          <p>Run <code>/dwss:status</code> in Minecraft. If the command is missing, activate both version 2.0.0 packs and reopen the world.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Dynamic Weather &amp; Season Sync</span>
+      <a href="https://open-meteo.com/">Weather data by Open-Meteo</a>
+    </div>
+  </footer>
+</body>
+</html>
