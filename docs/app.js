@@ -9,6 +9,7 @@ const command = document.querySelector("#command");
 const commandRow = document.querySelector("#command-row");
 const manualWeather = document.querySelector("#manual-weather");
 const weatherCondition = document.querySelector("#weather-condition");
+const manualHemisphere = document.querySelector("#manual-hemisphere");
 const copyButton = document.querySelector("#copy");
 const renewButton = document.querySelector("#renew");
 const status = document.querySelector("#pairing-status");
@@ -126,6 +127,7 @@ function showManualWeather(city) {
   instructions.textContent = "Choose the weather you want to apply in Minecraft.";
   detail.textContent = "Paste the command in chat as an operator with cheats enabled. It applies for up to 12 minutes.";
   weatherCondition.value = "";
+  manualHemisphere.value = city.latitude < 0 ? "south" : "north";
   command.textContent = "";
   copyButton.textContent = "Copy";
   copyButton.disabled = true;
@@ -270,19 +272,21 @@ copyButton.addEventListener("click", async () => {
   }
 });
 renewButton.addEventListener("click", () => startPairing(selectedCity));
-weatherCondition.addEventListener("change", () => {
+function updateManualCommand() {
   const condition = weatherCondition.value;
   if (!selectedCity || !["clear", "rain", "thunder", "snow"].includes(condition)) {
     commandRow.hidden = true;
     return;
   }
-  const hemisphere = selectedCity.latitude < 0 ? "south" : "north";
+  const hemisphere = manualHemisphere.value === "south" ? "south" : "north";
   const month = new Date().getMonth() + 1;
   command.textContent = "/dwss:weather " + condition + " " + hemisphere + " " + month;
   copyButton.textContent = "Copy";
   copyButton.disabled = false;
   commandRow.hidden = false;
-});
+}
+weatherCondition.addEventListener("change", updateManualCommand);
+manualHemisphere.addEventListener("change", updateManualCommand);
 updateMode.addEventListener("change", () => {
   if (selectedCity) startPairing(selectedCity);
 });

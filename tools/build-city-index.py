@@ -1,4 +1,5 @@
 from collections import defaultdict
+from argparse import ArgumentParser
 from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO
 from pathlib import Path
@@ -45,7 +46,7 @@ def city_aliases(name, candidates):
     return aliases
 
 
-def build_index(city_text, regions):
+def read_cities(city_text, regions):
     ranked = []
     for line in city_text.splitlines():
         fields = line.split("\t")
@@ -62,8 +63,12 @@ def build_index(city_text, regions):
             city.append(aliases)
         ranked.append((int(fields[14] or 0), city))
 
+    return [city for _, city in sorted(ranked, key=lambda item: (-item[0], item[1][1]))]
+
+
+def split_index(cities):
     buckets = defaultdict(list)
-    for _, city in sorted(ranked, key=lambda item: (-item[0], item[1][1])):
+    for city in cities:
         aliases = city[4] if len(city) == 5 else []
         keys = set()
         for alias in [city[1], *aliases]:
@@ -72,10 +77,10 @@ def build_index(city_text, regions):
             keys.update(city_bucket(key) for key in names if len(key) >= 2)
         for bucket in keys:
             buckets[bucket].append(city)
-    return buckets, len(ranked)
+    return buckets
 
 
-def main():
+def fetch_source():
     with ThreadPoolExecutor(max_workers=2) as pool:
         cities = pool.submit(download, "cities15000.zip")
         admin_regions = pool.submit(download, "admin1CodesASCII.txt")
@@ -87,7 +92,21 @@ def main():
             if len(fields := line.split("\t")) >= 2
         }
 
-    buckets, count = build_index(text, regions)
+    return regions, read_cities(text, regions)
+
+
+def main():
+    cli = ArgumentParser()
+    cli.add_argument("--from-index", type=Path, help="Split an existing GeoNames city index without another download.")
+    args = cli.parse_args()
+    if args.from_index:
+        source = json.loads(args.from_index.read_text(encoding="utf-8"))
+        regions = source["regions"]
+        source_cities = [[row[0], row[1], row[2], None, *row[3:]] for row in source["cities"]]
+    else:
+        regions, source_cities = fetch_source()
+
+    buckets = split_index(source_cities)
     DESTINATION.mkdir(parents=True, exist_ok=True)
     for index in range(BUCKET_COUNT):
         cities = buckets[index]
@@ -95,7 +114,7 @@ def main():
         result = {"regions": {code: regions[code] for code in area_codes}, "cities": cities}
         target = DESTINATION / f"{index:02d}.json"
         target.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
-    print(f"Indexed {count} cities across {BUCKET_COUNT} search files.")
+    print(f"Indexed {len(source_cities)} cities across {BUCKET_COUNT} search files.")
 
 
 if __name__ == "__main__":
