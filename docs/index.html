@@ -10,11 +10,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3134487786227045"
     crossorigin="anonymous"></script>
   <script src="config.js" defer></script>
-  <script src="app.js" defer></script>
+  <script src="app.js?v=2" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -127,7 +127,10 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <span>Dynamic Weather &amp; Season Sync</span>
-      <a href="https://open-meteo.com/">Weather data by Open-Meteo</a>
+      <div class="footer-sources">
+        <span>City data from <a href="https://www.geonames.org/export/">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span>
+        <a href="https://open-meteo.com/">Weather data by Open-Meteo</a>
+      </div>
     </div>
   </footer>
 </body>

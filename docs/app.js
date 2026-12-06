@@ -31,6 +31,7 @@ let selectedCity;
 let activeSession;
 let watchTimer;
 let requestVersion = 0;
+let cityIndex;
 
 function showMessage(text, isError = false) {
   message.textContent = text;
@@ -52,6 +53,51 @@ async function api(path, options) {
     throw error;
   }
   return body;
+}
+
+function normalizeCityName(value) {
+  return value.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().trim();
+}
+
+async function findCities(query) {
+  if (service) {
+    try {
+      const { cities } = await api("/api/cities?q=" + encodeURIComponent(query));
+      if (Array.isArray(cities)) return cities;
+    } catch {
+      // The Pages city index also works when the weather service is unavailable.
+    }
+  }
+
+  const [nameQuery, regionQuery] = query.split(",", 2).map(normalizeCityName);
+  if (nameQuery.length < 2) return [];
+  cityIndex ??= fetch(new URL("assets/geonames-cities.json", location.href))
+    .then(async (response) => {
+      if (!response.ok) throw new Error("The city list could not load. Try again shortly.");
+      return response.json();
+    })
+    .catch(() => {
+      cityIndex = undefined;
+      throw new Error("The city list could not load. Try again shortly.");
+    });
+
+  const { cities, regions } = await cityIndex;
+  const countries = new Intl.DisplayNames(["en"], { type: "region" });
+  const matches = [[], [], []];
+  for (const [id, name, code, aliases = []] of cities) {
+    const names = [name, ...aliases].map(normalizeCityName);
+    const rank = names.includes(nameQuery) ? 0
+      : names.some((alias) => alias.startsWith(nameQuery)) ? 1
+      : names.some((alias) => alias.includes(nameQuery)) ? 2 : -1;
+    if (rank === -1 || matches[rank].length >= 8) continue;
+
+    const countryCode = code.split(".")[0];
+    const region = [regions[code], countries.of(countryCode)].filter(Boolean).join(", ");
+    if (regionQuery && ![region, countryCode].some((value) => normalizeCityName(value).includes(regionQuery))) continue;
+    matches[rank].push({ id, name, region });
+    if (matches[0].length === 8) break;
+  }
+  return matches.flat().slice(0, 8);
 }
 
 function clearPairing() {
@@ -99,6 +145,11 @@ async function startPairing(city) {
   const snapshot = updateMode.value === "snapshot";
   selectedCity = city;
   clearPairing();
+  if (!service) {
+    const place = [city.name, city.region].filter(Boolean).join(" · ");
+    showMessage(place + ". City ID " + city.id + ". Weather commands are being set up.");
+    return;
+  }
   results.hidden = true;
   showMessage(snapshot ? "Fetching your weather…" : "Preparing your connection…");
   try {
@@ -150,7 +201,6 @@ function renderCities(cities) {
 
 cityForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (!service) return;
   const query = cityInput.value.trim();
   if (query.length < 2) {
     showMessage("Enter at least two characters.", true);
@@ -163,7 +213,7 @@ cityForm.addEventListener("submit", async (event) => {
   searchButton.disabled = true;
   showMessage("Searching…");
   try {
-    const { cities } = await api("/api/cities?q=" + encodeURIComponent(query));
+    const cities = await findCities(query);
     if (version !== requestVersion) return;
     renderCities(cities);
     showMessage(cities.length ? "" : "No results. Try a nearby city.");
@@ -195,8 +245,8 @@ updateMode.addEventListener("change", () => {
 });
 
 if (!service) {
-  searchButton.disabled = true;
-  showMessage("The weather service is being configured.");
+  updateMode.closest(".update-mode").hidden = true;
+  showMessage("City search is ready. Weather commands are being set up.");
 }
 
 const { client, slot } = window.DWSS_AD ?? {};

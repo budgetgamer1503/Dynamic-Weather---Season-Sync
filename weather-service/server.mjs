@@ -33,6 +33,7 @@ const files = new Map([
   ["/app.js", ["app.js", "text/javascript; charset=utf-8"]],
   ["/assets/overworld.webp", ["assets/overworld.webp", "image/webp"]],
   ["/assets/favicon.png", ["assets/favicon.png", "image/png"]],
+  ["/assets/geonames-cities.json", ["assets/geonames-cities.json", "application/json; charset=utf-8"]],
 ]);
 
 class RequestError extends Error {

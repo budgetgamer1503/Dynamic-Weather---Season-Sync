@@ -166,6 +166,7 @@ details p { margin: 0 0 17px; color: var(--muted); font-size: 14px; }
 details code { color: var(--ink); font: 500 12px var(--mono); }
 .site-footer { border-top: 1px solid var(--stroke); color: var(--muted); font-size: 13px; }
 .footer-inner { min-height: 68px; }
+.footer-sources { display: flex; flex-wrap: wrap; gap: 3px 16px; }
 @media (max-width: 850px) {
   .container { width: calc(100% - 56px); }
   .hero-landscape { background-position: 58% center; }
