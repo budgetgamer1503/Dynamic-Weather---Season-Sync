@@ -34,7 +34,7 @@ Season Sync uses your browser's time zone for seasonal timing and checks your ch
 
 ## Apply a one-time weather update
 
-Choose **One-time weather update** on the website and select your city. In a Bedrock world with both packs active and cheats enabled, paste the `/dwss:weather` command into chat as an operator. The report applies for up to 12 minutes. Get a new report whenever you want to refresh it. [Get a weather command](https://budgetgamer1503.github.io/#connect)
+Select your city on the website. For a public forecast, review the MET Norway terms and choose **Accept terms and get forecast**. In a Bedrock world with both packs active and cheats enabled, paste the `/dwss:weather` command into chat as an operator. The command applies the selected city's forecast for up to 12 minutes. [Get a weather command](https://budgetgamer1503.github.io/#connect) · [MET Norway API terms](https://docs.api.met.no/doc/TermsOfService)
 
 ## Run on Bedrock Dedicated Server
 

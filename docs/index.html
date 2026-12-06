@@ -62,6 +62,10 @@
               <span class="status" id="pairing-status" role="status"><span class="status-dot"></span><span id="status-text">Waiting for Minecraft</span></span>
             </div>
             <p id="pairing-instructions">Run this command in your Minecraft world.</p>
+            <div class="forecast-prompt" id="forecast-prompt" hidden>
+              <p>Read the <a href="https://docs.api.met.no/doc/TermsOfService" target="_blank" rel="noopener">MET Norway API terms</a> before requesting the forecast.</p>
+              <button type="button" class="button button-primary" id="get-forecast">Accept terms and get forecast</button>
+            </div>
             <div id="manual-weather" class="update-mode" hidden>
               <label for="weather-condition">Weather to apply</label>
               <select id="weather-condition">
@@ -145,6 +149,7 @@
       <div class="footer-sources">
         <span>City data from <a href="https://www.geonames.org/export/">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span>
         <a href="https://open-meteo.com/">Weather data by Open-Meteo</a>
+        <a href="https://www.met.no/en">Public forecasts by MET Norway</a>
       </div>
     </div>
   </footer>

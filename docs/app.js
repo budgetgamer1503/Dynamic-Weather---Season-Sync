@@ -10,6 +10,8 @@ const commandRow = document.querySelector("#command-row");
 const manualWeather = document.querySelector("#manual-weather");
 const weatherCondition = document.querySelector("#weather-condition");
 const manualHemisphere = document.querySelector("#manual-hemisphere");
+const forecastPrompt = document.querySelector("#forecast-prompt");
+const forecastButton = document.querySelector("#get-forecast");
 const copyButton = document.querySelector("#copy");
 const renewButton = document.querySelector("#renew");
 const status = document.querySelector("#pairing-status");
@@ -36,7 +38,10 @@ let activeSession;
 let watchTimer;
 let requestVersion = 0;
 const cityIndexes = new Map();
+const forecasts = new Map();
 const CITY_BUCKET_COUNT = 96;
+let forecastAccepted = false;
+let forecastRetryAt = 0;
 
 function showMessage(text, isError = false) {
   message.textContent = text;
@@ -95,7 +100,7 @@ async function findCities(query) {
   const { cities, regions } = await cityIndexes.get(bucket);
   const countries = new Intl.DisplayNames(["en"], { type: "region" });
   const matches = [[], [], []];
-  for (const [id, name, code, latitude, aliases = []] of cities) {
+  for (const [id, name, code, latitude, longitude, aliases = []] of cities) {
     const names = [name, ...aliases].map(normalizeCityName);
     const rank = names.includes(nameQuery) ? 0
       : names.some((alias) => alias.startsWith(nameQuery)) ? 1
@@ -105,7 +110,7 @@ async function findCities(query) {
     const countryCode = code.split(".")[0];
     const region = [regions[code], countries.of(countryCode)].filter(Boolean).join(", ");
     if (regionQuery && ![region, countryCode].some((value) => normalizeCityName(value).includes(regionQuery))) continue;
-    matches[rank].push({ id, name, region, latitude });
+    matches[rank].push({ id, name, region, latitude, longitude });
     if (matches[0].length === 8) break;
   }
   return matches.flat().slice(0, 8);
@@ -117,6 +122,75 @@ function clearPairing() {
   pairing.hidden = true;
   commandRow.hidden = false;
   manualWeather.hidden = true;
+  forecastPrompt.hidden = true;
+}
+
+function cityWeatherCommand(condition, hemisphere) {
+  return "/dwss:weather " + condition + " " + hemisphere + " " + (new Date().getMonth() + 1);
+}
+
+async function forecastCondition(city) {
+  const cached = forecasts.get(city.id);
+  if (cached?.expiresAt > Date.now()) return cached.condition;
+  if (forecastRetryAt > Date.now()) throw new Error("The forecast service is busy.");
+  const url = new URL("https://api.met.no/weatherapi/locationforecast/2.0/compact");
+  url.search = new URLSearchParams({ lat: city.latitude.toFixed(4), lon: city.longitude.toFixed(4) });
+
+  const response = await fetch(url, {
+    credentials: "omit",
+    referrerPolicy: "strict-origin-when-cross-origin",
+    signal: AbortSignal.timeout?.(12000),
+  });
+  if (response.status === 429) {
+    const wait = Number(response.headers.get("Retry-After"));
+    forecastRetryAt = Date.now() + (wait > 0 ? wait * 1000 : 60000);
+  }
+  if (!response.ok) throw new Error("The forecast could not load.");
+
+  const { properties } = await response.json();
+  const periods = properties?.timeseries ?? [];
+  const current = periods.findLast((period) => Date.parse(period.time) <= Date.now()) ?? periods[0];
+  const symbol = current?.data?.next_1_hours?.summary?.symbol_code ?? current?.data?.next_6_hours?.summary?.symbol_code;
+  if (!symbol) throw new Error("The forecast is unavailable for this city.");
+  const condition = symbol.includes("snow") ? "snow" : symbol.includes("thunder") ? "thunder"
+    : /rain|sleet/.test(symbol) ? "rain" : "clear";
+  const expiry = Date.parse(response.headers.get("Expires"));
+  forecasts.set(city.id, { condition, expiresAt: Number.isFinite(expiry) ? expiry : Date.now() + 15 * 60000 });
+  return condition;
+}
+
+async function showCityForecast(city, version) {
+  results.hidden = true;
+  cityName.textContent = [city.name, city.region].filter(Boolean).join(" · ");
+  if (!forecastAccepted) {
+    statusText.textContent = "One-time forecast";
+    status.dataset.state = "snapshot";
+    instructions.textContent = "Get a free weather command for this city.";
+    detail.textContent = "";
+    renewButton.hidden = true;
+    commandRow.hidden = true;
+    forecastPrompt.hidden = false;
+    pairing.hidden = false;
+    showMessage("");
+    forecastButton.focus();
+    return;
+  }
+  showMessage("Fetching the forecast for " + city.name + "…");
+  try {
+    const condition = await forecastCondition(city);
+    if (version !== requestVersion) return;
+    command.textContent = cityWeatherCommand(condition, city.latitude < 0 ? "south" : "north");
+    copyButton.textContent = "Copy";
+    pairing.hidden = false;
+    renderState({ state: "snapshot", condition });
+    detail.textContent = "Forecast by MET Norway. Use the command to apply this report for up to 12 minutes.";
+    showMessage("");
+    copyButton.focus();
+  } catch {
+    if (version !== requestVersion) return;
+    showManualWeather(city);
+    showMessage("The forecast could not load. You can choose a weather condition below.", true);
+  }
 }
 
 function showManualWeather(city) {
@@ -179,7 +253,11 @@ async function startPairing(city) {
   selectedCity = city;
   clearPairing();
   if (!service) {
-    showManualWeather(city);
+    if (Number.isFinite(city.latitude) && Number.isFinite(city.longitude)) {
+      await showCityForecast(city, version);
+    } else {
+      showManualWeather(city);
+    }
     return;
   }
   results.hidden = true;
@@ -279,21 +357,24 @@ function updateManualCommand() {
     return;
   }
   const hemisphere = manualHemisphere.value === "south" ? "south" : "north";
-  const month = new Date().getMonth() + 1;
-  command.textContent = "/dwss:weather " + condition + " " + hemisphere + " " + month;
+  command.textContent = cityWeatherCommand(condition, hemisphere);
   copyButton.textContent = "Copy";
   copyButton.disabled = false;
   commandRow.hidden = false;
 }
 weatherCondition.addEventListener("change", updateManualCommand);
 manualHemisphere.addEventListener("change", updateManualCommand);
+forecastButton.addEventListener("click", () => {
+  forecastAccepted = true;
+  if (selectedCity) return startPairing(selectedCity);
+});
 updateMode.addEventListener("change", () => {
   if (selectedCity) startPairing(selectedCity);
 });
 
 if (!service) {
   updateMode.closest(".update-mode").hidden = true;
-  showMessage("Select a city to create a manual weather command.");
+  showMessage("Select a city for a free one-time weather forecast.");
 }
 
 const { client, slot } = window.DWSS_AD ?? {};

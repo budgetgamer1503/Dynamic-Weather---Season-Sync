@@ -131,6 +131,7 @@ h1 span { color: var(--accent); }
 .status[data-state="live"] .status-dot { background: #91ebbc; }
 .status[data-state="needs_pack"] .status-dot, .status[data-state="expired"] .status-dot { background: #f9a09a; }
 .pairing p:not(.pairing-detail) { margin: 8px 0; font-size: 13px; color: var(--muted); }
+.forecast-prompt .button { min-height: 35px; font-size: 12px; }
 .command-row code {
   display: block;
   min-width: 0;

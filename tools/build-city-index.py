@@ -6,6 +6,7 @@ from pathlib import Path
 from urllib.request import urlopen
 from zipfile import ZipFile
 import json
+from math import trunc
 import re
 import unicodedata
 
@@ -30,6 +31,10 @@ def normalize(name):
 
 def city_bucket(name):
     return (ord(name[0]) * 31 + ord(name[1])) % BUCKET_COUNT
+
+
+def coordinates(values):
+    return [trunc(float(value) * 10_000) / 10_000 if value is not None else None for value in values]
 
 
 def city_aliases(name, candidates):
@@ -58,7 +63,7 @@ def read_cities(city_text, regions):
         if region not in regions:
             region = country
         aliases = city_aliases(name, [ascii_name, *alternate_names.split(",")])
-        city = [int(city_id), name, region, round(float(fields[4]), 4)]
+        city = [int(city_id), name, region, *coordinates(fields[4:6])]
         if aliases:
             city.append(aliases)
         ranked.append((int(fields[14] or 0), city))
@@ -69,7 +74,7 @@ def read_cities(city_text, regions):
 def split_index(cities):
     buckets = defaultdict(list)
     for city in cities:
-        aliases = city[4] if len(city) == 5 else []
+        aliases = city[5] if len(city) == 6 else []
         keys = set()
         for alias in [city[1], *aliases]:
             name = normalize(alias)
@@ -98,11 +103,16 @@ def fetch_source():
 def main():
     cli = ArgumentParser()
     cli.add_argument("--from-index", type=Path, help="Split an existing GeoNames city index without another download.")
+    cli.add_argument("--coordinates", type=Path, help="JSON of GeoNames city IDs mapped to latitude and longitude.")
     args = cli.parse_args()
     if args.from_index:
         source = json.loads(args.from_index.read_text(encoding="utf-8"))
         regions = source["regions"]
-        source_cities = [[row[0], row[1], row[2], None, *row[3:]] for row in source["cities"]]
+        locations = json.loads(args.coordinates.read_text(encoding="utf-8")) if args.coordinates else {}
+        source_cities = [
+            [*row[:3], *coordinates(locations.get(str(row[0]), [None, None])), *row[3:]]
+            for row in source["cities"]
+        ]
     else:
         regions, source_cities = fetch_source()
 
