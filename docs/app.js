@@ -6,6 +6,9 @@ const results = document.querySelector("#city-results");
 const message = document.querySelector("#form-message");
 const pairing = document.querySelector("#pairing");
 const command = document.querySelector("#command");
+const commandRow = document.querySelector("#command-row");
+const manualWeather = document.querySelector("#manual-weather");
+const weatherCondition = document.querySelector("#weather-condition");
 const copyButton = document.querySelector("#copy");
 const renewButton = document.querySelector("#renew");
 const status = document.querySelector("#pairing-status");
@@ -31,7 +34,8 @@ let selectedCity;
 let activeSession;
 let watchTimer;
 let requestVersion = 0;
-let cityIndex;
+const cityIndexes = new Map();
+const CITY_BUCKET_COUNT = 96;
 
 function showMessage(text, isError = false) {
   message.textContent = text;
@@ -70,21 +74,27 @@ async function findCities(query) {
   }
 
   const [nameQuery, regionQuery] = query.split(",", 2).map(normalizeCityName);
-  if (nameQuery.length < 2) return [];
-  cityIndex ??= fetch(new URL("assets/geonames-cities.json", location.href))
-    .then(async (response) => {
-      if (!response.ok) throw new Error("The city list could not load. Try again shortly.");
-      return response.json();
-    })
-    .catch(() => {
-      cityIndex = undefined;
-      throw new Error("The city list could not load. Try again shortly.");
-    });
+  const [first, second] = Array.from(nameQuery);
+  if (!second) return [];
+  const index = (first.codePointAt(0) * 31 + second.codePointAt(0)) % CITY_BUCKET_COUNT;
+  const bucket = String(index).padStart(2, "0");
+  if (!cityIndexes.has(bucket)) {
+    const request = fetch(new URL("assets/cities/" + bucket + ".json", location.href))
+      .then(async (response) => {
+        if (!response.ok) throw new Error();
+        return response.json();
+      })
+      .catch(() => {
+        cityIndexes.delete(bucket);
+        throw new Error("The city list could not load. Try again shortly.");
+      });
+    cityIndexes.set(bucket, request);
+  }
 
-  const { cities, regions } = await cityIndex;
+  const { cities, regions } = await cityIndexes.get(bucket);
   const countries = new Intl.DisplayNames(["en"], { type: "region" });
   const matches = [[], [], []];
-  for (const [id, name, code, aliases = []] of cities) {
+  for (const [id, name, code, latitude, aliases = []] of cities) {
     const names = [name, ...aliases].map(normalizeCityName);
     const rank = names.includes(nameQuery) ? 0
       : names.some((alias) => alias.startsWith(nameQuery)) ? 1
@@ -94,7 +104,7 @@ async function findCities(query) {
     const countryCode = code.split(".")[0];
     const region = [regions[code], countries.of(countryCode)].filter(Boolean).join(", ");
     if (regionQuery && ![region, countryCode].some((value) => normalizeCityName(value).includes(regionQuery))) continue;
-    matches[rank].push({ id, name, region });
+    matches[rank].push({ id, name, region, latitude });
     if (matches[0].length === 8) break;
   }
   return matches.flat().slice(0, 8);
@@ -104,6 +114,27 @@ function clearPairing() {
   clearTimeout(watchTimer);
   activeSession = undefined;
   pairing.hidden = true;
+  commandRow.hidden = false;
+  manualWeather.hidden = true;
+}
+
+function showManualWeather(city) {
+  results.hidden = true;
+  cityName.textContent = [city.name, city.region].filter(Boolean).join(" · ");
+  statusText.textContent = "Manual update";
+  status.dataset.state = "manual";
+  instructions.textContent = "Choose the weather you want to apply in Minecraft.";
+  detail.textContent = "Paste the command in chat as an operator with cheats enabled. It applies for up to 12 minutes.";
+  weatherCondition.value = "";
+  command.textContent = "";
+  copyButton.textContent = "Copy";
+  copyButton.disabled = true;
+  commandRow.hidden = true;
+  renewButton.hidden = true;
+  manualWeather.hidden = false;
+  pairing.hidden = false;
+  showMessage("Automatic updates need a hosted weather service.");
+  weatherCondition.focus();
 }
 
 function renderState(session) {
@@ -146,8 +177,7 @@ async function startPairing(city) {
   selectedCity = city;
   clearPairing();
   if (!service) {
-    const place = [city.name, city.region].filter(Boolean).join(" · ");
-    showMessage(place + ". City ID " + city.id + ". Weather commands are being set up.");
+    showManualWeather(city);
     return;
   }
   results.hidden = true;
@@ -240,13 +270,26 @@ copyButton.addEventListener("click", async () => {
   }
 });
 renewButton.addEventListener("click", () => startPairing(selectedCity));
+weatherCondition.addEventListener("change", () => {
+  const condition = weatherCondition.value;
+  if (!selectedCity || !["clear", "rain", "thunder", "snow"].includes(condition)) {
+    commandRow.hidden = true;
+    return;
+  }
+  const hemisphere = selectedCity.latitude < 0 ? "south" : "north";
+  const month = new Date().getMonth() + 1;
+  command.textContent = "/dwss:weather " + condition + " " + hemisphere + " " + month;
+  copyButton.textContent = "Copy";
+  copyButton.disabled = false;
+  commandRow.hidden = false;
+});
 updateMode.addEventListener("change", () => {
   if (selectedCity) startPairing(selectedCity);
 });
 
 if (!service) {
   updateMode.closest(".update-mode").hidden = true;
-  showMessage("City search is ready. Weather commands are being set up.");
+  showMessage("Select a city to create a manual weather command.");
 }
 
 const { client, slot } = window.DWSS_AD ?? {};

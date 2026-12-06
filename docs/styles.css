@@ -79,6 +79,7 @@ h1 span { color: var(--accent); }
 .compact-ad ins { display: block; margin-top: 3px; }
 .compact-ad:has(ins[data-ad-status="unfilled"]) { display: none; }
 .search-row, .command-row { display: flex; gap: 8px; }
+#manual-weather + .command-row { margin-top: 8px; }
 .search-row input {
   width: 100%;
   min-width: 0;

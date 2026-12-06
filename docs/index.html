@@ -10,11 +10,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3134487786227045"
     crossorigin="anonymous"></script>
   <script src="config.js" defer></script>
-  <script src="app.js?v=2" defer></script>
+  <script src="app.js?v=3" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -62,7 +62,17 @@
               <span class="status" id="pairing-status" role="status"><span class="status-dot"></span><span id="status-text">Waiting for Minecraft</span></span>
             </div>
             <p id="pairing-instructions">Run this command in your Minecraft world.</p>
-            <div class="command-row">
+            <div id="manual-weather" class="update-mode" hidden>
+              <label for="weather-condition">Weather to apply</label>
+              <select id="weather-condition">
+                <option value="">Choose a condition</option>
+                <option value="clear">Clear skies</option>
+                <option value="rain">Rain</option>
+                <option value="thunder">Thunder</option>
+                <option value="snow">Snow</option>
+              </select>
+            </div>
+            <div class="command-row" id="command-row">
               <code id="command" tabindex="0" aria-label="Minecraft connection command"></code>
               <button type="button" class="button button-outline copy-button" id="copy">Copy</button>
             </div>

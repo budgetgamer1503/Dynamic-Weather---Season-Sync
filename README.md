@@ -51,7 +51,7 @@ Use the city ID shown by the search. The helper starts the server, applies weath
 
 - **Minecraft can't find `/dwss:status`.** Activate both packs in the world settings and reopen the world. Run `/dwss:status` to confirm the add-on loaded.
 - **The website is waiting for Minecraft.** Check that WebSockets and cheats are enabled. Generate a fresh command and paste the full line into Minecraft chat.
-- **The website says “Weather commands are being set up.”** City search works while the weather service is being set up. You can play with automatic seasons and Minecraft's own weather in the meantime.
+- **The website shows “Manual update.”** Select a city and the weather you want to apply, then copy the command to Minecraft. Automatic updates become available when the hosted weather service is connected.
 - **Want to switch cities?** Run `/closewebsocket` in Minecraft, then select another city on the website and paste the new command.
 
 The website's built-in city list is a condensed index of the GeoNames Cities 15000 dataset. [GeoNames data](https://www.geonames.org/export/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)

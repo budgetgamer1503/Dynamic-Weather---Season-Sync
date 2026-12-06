@@ -33,7 +33,6 @@ const files = new Map([
   ["/app.js", ["app.js", "text/javascript; charset=utf-8"]],
   ["/assets/overworld.webp", ["assets/overworld.webp", "image/webp"]],
   ["/assets/favicon.png", ["assets/favicon.png", "image/png"]],
-  ["/assets/geonames-cities.json", ["assets/geonames-cities.json", "application/json; charset=utf-8"]],
 ]);
 
 class RequestError extends Error {
@@ -210,7 +209,8 @@ const server = createServer(async (request, response) => {
       return;
     }
 
-    const file = files.get(url.pathname);
+    const cityFile = /^\/assets\/cities\/(?:[0-8]\d|9[0-5])\.json$/.test(url.pathname);
+    const file = files.get(url.pathname) ?? (cityFile ? [url.pathname.slice(1), "application/json; charset=utf-8"] : undefined);
     if (!file || request.method !== "GET") throw new RequestError(404, "Page not found.");
     const [name, type] = file;
     const body = await readFile(new URL("../docs/" + name, import.meta.url));
