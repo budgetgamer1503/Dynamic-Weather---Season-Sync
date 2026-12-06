@@ -35,7 +35,7 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-landscape" aria-hidden="true"></div>
       <div class="container hero-content">
-        <div class="platform"><span class="platform-dot" aria-hidden="true"></span>Minecraft for Windows</div>
+        <div class="platform"><span class="platform-dot" aria-hidden="true"></span>Minecraft Bedrock Edition</div>
         <h1 id="hero-title">Real weather.<br><span>In your world.</span></h1>
         <p class="hero-description">Bring your city's live weather and seasons into your Minecraft world.</p>
 
@@ -45,6 +45,13 @@
             <div class="search-row">
               <input id="city" name="city" type="search" placeholder="e.g. London" required minlength="2" maxlength="80" autocomplete="off">
               <button class="button button-primary" id="search-button" type="submit">Search</button>
+            </div>
+            <div class="update-mode">
+              <label for="update-mode">Weather updates</label>
+              <select id="update-mode" name="update-mode">
+                <option value="automatic">Automatic · Windows local world</option>
+                <option value="snapshot">One-time weather update</option>
+              </select>
             </div>
           </form>
           <p id="form-message" class="form-message" role="status" hidden></p>
@@ -89,7 +96,7 @@
         <li>
           <span class="step-number" aria-hidden="true">3</span>
           <h3>Connect from Minecraft</h3>
-          <p>Enable WebSockets and keep encryption on. With cheats enabled in your world, paste the command into chat.</p>
+          <p>With cheats enabled, paste the command into chat as an operator. Turn on encrypted WebSockets for automatic updates.</p>
         </li>
       </ol>
     </section>
@@ -99,15 +106,15 @@
       <div class="questions">
         <details>
           <summary>Where is my world hosted?</summary>
-          <p>Your world stays on your own PC. The weather service sends updates through Minecraft's built-in WebSocket connection.</p>
+          <p>Your world stays on the device or server that hosts it. Season Sync delivers weather reports through Minecraft commands.</p>
         </details>
         <details>
           <summary>Why does Minecraft require cheats?</summary>
-          <p>Minecraft requires its <strong>Activate Cheats</strong> setting to use <code>/wsserver</code>. Activating cheats disables achievements for that world.</p>
+          <p>Minecraft requires <strong>Activate Cheats</strong> to run the connection and weather commands. Activating cheats disables achievements for that world.</p>
         </details>
         <details>
           <summary>How do I change my city or reconnect?</summary>
-          <p>Run <code>/closewebsocket</code> to end the current connection. Pick a city again, then paste the new command into Minecraft. Generate a fresh command after reopening your world.</p>
+          <p>For automatic updates, run <code>/closewebsocket</code> to end the current connection. Select a city and paste the new command into Minecraft. Generate a fresh command after reopening your world.</p>
         </details>
         <details>
           <summary>How do I confirm the add-on loaded?</summary>

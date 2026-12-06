@@ -143,18 +143,26 @@ async function handleApi(request, response, url) {
     return;
   }
 
-  if (request.method === "POST" && url.pathname === "/api/sessions") {
+  if (request.method === "POST" && ["/api/sessions", "/api/weather-command"].includes(url.pathname)) {
     const data = await readBody(request);
     if (!Number.isSafeInteger(data?.cityId) || data.cityId < 1 ||
         (data.timeZone != null && (typeof data.timeZone !== "string" || data.timeZone.length > 80))) {
       throw new RequestError(400, "Choose a city from the search results.");
     }
-    pruneSessions();
-    if (sessions.size >= 256) throw new RequestError(503, "Connection slots are full. Try again shortly.");
     const location = await cached(searches, data.cityId, 10 * MINUTE, () => getCity(data.cityId));
     if (location.id !== data.cityId || !Number.isFinite(location.latitude) || !Number.isFinite(location.longitude)) {
       throw new RequestError(400, "That city is unavailable. Choose another result.");
     }
+    const place = citySummary(location);
+    const month = monthFormatter(data.timeZone, location.timezone);
+    if (url.pathname === "/api/weather-command") {
+      const condition = await cached(forecasts, location.id, 3 * MINUTE, () => getWeather(location));
+      const command = "/" + formatWeatherCommand(condition, location.latitude, Number(month.format(new Date())));
+      sendJson(response, 200, { place, state: "snapshot", condition, command });
+      return;
+    }
+
+    pruneSessions();
     if (sessions.size >= 256) throw new RequestError(503, "Connection slots are full. Try again shortly.");
     const id = randomBytes(16).toString("hex");
     const token = randomBytes(16).toString("hex");
@@ -162,8 +170,8 @@ async function handleApi(request, response, url) {
     const session = {
       id, token, location, pairingExpiresAt,
       expiresAt: pairingExpiresAt,
-      place: citySummary(location),
-      month: monthFormatter(data.timeZone, location.timezone),
+      place,
+      month,
       state: "waiting",
       condition: null,
       socket: null,

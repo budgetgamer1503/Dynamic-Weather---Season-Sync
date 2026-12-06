@@ -1,6 +1,7 @@
 const cityForm = document.querySelector("#city-form");
 const cityInput = document.querySelector("#city");
 const searchButton = document.querySelector("#search-button");
+const updateMode = document.querySelector("#update-mode");
 const results = document.querySelector("#city-results");
 const message = document.querySelector("#form-message");
 const pairing = document.querySelector("#pairing");
@@ -18,6 +19,7 @@ const service = loopback ? location.origin : window.DWSS_SERVICE_URL;
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const states = {
   waiting: ["Waiting for Minecraft", "Run this command in your Minecraft world.", "Use the command within 10 minutes."],
+  snapshot: ["One-time report", "Run this weather command as an operator in your world.", "Applies the current report for up to 12 minutes. Get a new report to update again."],
   connecting: ["Connecting", "Minecraft is opening an encrypted connection.", "Leave the world open while the first report loads."],
   live: ["Live", "Your world is receiving weather updates.", "The service checks the weather every five minutes."],
   retrying: ["Retrying", "The latest report could not be delivered.", "The service will try again automatically."],
@@ -61,15 +63,16 @@ function clearPairing() {
 function renderState(session) {
   const state = session.state;
   const [label, guidance, note] = states[state];
-  const report = state === "live" && session.condition
+  const report = session.condition
     ? label + " · " + session.condition[0].toUpperCase() + session.condition.slice(1)
     : label;
   if (statusText.textContent !== report) statusText.textContent = report;
   status.dataset.state = state;
   instructions.textContent = guidance;
   detail.textContent = note;
-  copyButton.disabled = state !== "waiting";
-  renewButton.hidden = !["expired", "needs_pack", "disconnected"].includes(state);
+  copyButton.disabled = !["waiting", "snapshot"].includes(state);
+  renewButton.hidden = !["snapshot", "expired", "needs_pack", "disconnected"].includes(state);
+  renewButton.textContent = state === "snapshot" ? "Get a new report" : "Get a new command";
 }
 
 async function checkSession(id) {
@@ -93,12 +96,13 @@ async function checkSession(id) {
 
 async function startPairing(city) {
   const version = ++requestVersion;
+  const snapshot = updateMode.value === "snapshot";
   selectedCity = city;
   clearPairing();
   results.hidden = true;
-  showMessage("Preparing your connection…");
+  showMessage(snapshot ? "Fetching your weather…" : "Preparing your connection…");
   try {
-    const session = await api("/api/sessions", {
+    const session = await api(snapshot ? "/api/weather-command" : "/api/sessions", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ cityId: city.id, timeZone }),
@@ -112,7 +116,7 @@ async function startPairing(city) {
     renderState(session);
     showMessage("");
     copyButton.focus();
-    watchTimer = setTimeout(() => checkSession(session.id), 2_500);
+    if (!snapshot) watchTimer = setTimeout(() => checkSession(session.id), 2_500);
   } catch (error) {
     if (version !== requestVersion) return;
     results.hidden = false;
@@ -153,6 +157,7 @@ cityForm.addEventListener("submit", async (event) => {
     return;
   }
   const version = ++requestVersion;
+  selectedCity = undefined;
   clearPairing();
   results.hidden = true;
   searchButton.disabled = true;
@@ -185,6 +190,9 @@ copyButton.addEventListener("click", async () => {
   }
 });
 renewButton.addEventListener("click", () => startPairing(selectedCity));
+updateMode.addEventListener("change", () => {
+  if (selectedCity) startPairing(selectedCity);
+});
 
 if (!service) {
   searchButton.disabled = true;
